@@ -4,6 +4,14 @@ All notable changes to the TRLC VSCode Extension are documented here.
 
 ---
 
+## [4.0.2] - 2026-12-09
+
+### Changes
+
+- Updated TRLC version requirement to `>=4.0.0`.
+
+---
+
 ## [4.0.1] - 2026-11-23
 
 ### Changes

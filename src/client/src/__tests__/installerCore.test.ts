@@ -33,14 +33,14 @@ import {
 describe("buildPipInstallArgs", () => {
     it("builds the expected pip install argument vector", () => {
         // Given/When: building args for a target dir + package
-        const args = buildPipInstallArgs("/ext/python-deps", "trlc>=3.0.0");
+        const args = buildPipInstallArgs("/ext/python-deps", "trlc>=4.0.0");
 
         // Then: matches `pip install --target <dir> --upgrade <package>`
         assert.deepStrictEqual(args, [
             "-m", "pip", "install",
             "--target", "/ext/python-deps",
             "--upgrade",
-            "trlc>=3.0.0",
+            "trlc>=4.0.0",
         ]);
     });
 });
@@ -52,7 +52,7 @@ describe("REQUIRED_PACKAGES", () => {
         assert.deepStrictEqual(REQUIRED_PACKAGES, [
             "lsprotocol>=2025.0.0",
             "pygls==2.1.1",
-            "trlc>=3.1.3",
+            "trlc>=4.0.0",
         ]);
     });
 });
@@ -76,12 +76,12 @@ describe("runPipInstall", () => {
         };
 
         // When: running the install
-        await runPipInstall("python3", "/deps", "trlc>=3.0.0", stub);
+        await runPipInstall("python3", "/deps", "trlc>=4.0.0", stub);
 
         // Then: it invoked execFile once with the expected arguments
         assert.strictEqual(calls.length, 1);
         assert.strictEqual(calls[0][0], "python3");
-        assert.deepStrictEqual(calls[0][1], buildPipInstallArgs("/deps", "trlc>=3.0.0"));
+        assert.deepStrictEqual(calls[0][1], buildPipInstallArgs("/deps", "trlc>=4.0.0"));
     });
 
     it("rejects with a timeout-specific error when execFile times out", async () => {
@@ -105,8 +105,8 @@ describe("runPipInstall", () => {
         // When/Then: the promise rejects with a message identifying the
         // package and that it timed out (not the raw execFile error)
         await assert.rejects(
-            runPipInstall("python3", "/deps", "trlc>=3.0.0", stub),
-            /timed out for trlc>=3\.0\.0/
+            runPipInstall("python3", "/deps", "trlc>=4.0.0", stub),
+            /timed out for trlc>=4\.0\.0/
         );
     });
 
@@ -128,7 +128,7 @@ describe("runPipInstall", () => {
 
         // When/Then: the original error propagates unchanged
         await assert.rejects(
-            runPipInstall("python3", "/deps", "trlc>=3.0.0", stub),
+            runPipInstall("python3", "/deps", "trlc>=4.0.0", stub),
             (err: Error) => err === original
         );
     });
