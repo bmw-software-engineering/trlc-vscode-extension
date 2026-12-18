@@ -6,6 +6,10 @@ All notable changes to the TRLC VSCode Extension are documented here.
 
 ## Unreleased
 
+### New Features
+
+- Added native editor folding for TRLC and RSL blocks and multiline literals.
+
 ### Build
 
 - Skip the optional `keytar` native build, which is not needed to package the extension.

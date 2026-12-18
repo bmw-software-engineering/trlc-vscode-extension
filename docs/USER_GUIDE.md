@@ -27,6 +27,13 @@ Once a `.rsl`/`.trlc` file is open, the extension provides:
   up to date; click it to see and open every file currently in that
   scope (same as **TRLC: Show Files In Scope** below).
 
+### Folding
+
+Use the gutter controls to fold records, sections, RSL declaration and check
+bodies, and multiline strings and arrays. Complete folds can still be available
+when a syntax error prevents parsing. To use indentation-based folding instead,
+set VS Code's `editor.foldingStrategy` to `indentation`.
+
 ## Why Parse Modes Exist
 
 TRLC only checks for duplicate/clashing definitions and resolves
