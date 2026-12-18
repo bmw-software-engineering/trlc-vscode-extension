@@ -4,6 +4,12 @@ All notable changes to the TRLC VSCode Extension are documented here.
 
 ---
 
+## Unreleased
+
+### Build
+
+- Skip the optional `keytar` native build, which is not needed to package the extension.
+
 ## [4.0.2] - 2026-12-09
 
 ### Changes
