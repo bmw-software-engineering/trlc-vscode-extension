@@ -38,6 +38,21 @@ py_library(
     ],
 )
 
+py_library(
+    name = "server_trlc_3_0_1",
+    testonly = True,
+    srcs = glob([
+        "*.py",
+        "handlers/*.py",
+    ]),
+    imports = [".."],
+    deps = [
+        "@pip//lsprotocol",
+        "@pip//pygls",
+        "@trlc_3_0_1//trlc",
+    ],
+)
+
 # The server Python sources, shipped verbatim inside the .vsix so the client
 # can launch `python -m server` from the extension root (see the `vsix` target
 # in //:BUILD.bazel and package.json's "files" allowlist). Runtime deps

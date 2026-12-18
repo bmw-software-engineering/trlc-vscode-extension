@@ -10,6 +10,11 @@ All notable changes to the TRLC VSCode Extension are documented here.
 
 - Skip the optional `keytar` native build, which is not needed to package the extension.
 
+### Tests
+
+- Added real-LSP compatibility tests for TRLC 3.0.1 and 4.0.0; runtime
+  dependency selection remains unchanged.
+
 ## [4.0.2] - 2026-12-09
 
 ### Changes

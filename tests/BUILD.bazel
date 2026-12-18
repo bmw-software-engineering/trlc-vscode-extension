@@ -62,6 +62,49 @@ py_library(
     ],
 )
 
+py_library(
+    name = "compatibility_tests",
+    testonly = True,
+    srcs = ["compatibility/test_compatibility.py"],
+    deps = [
+        "//src/server",
+        "@pip//pytest",
+        "@pip//pytest_lsp",
+        "@pip//trlc",
+    ],
+)
+
+py_library(
+    name = "compatibility_tests_trlc_3_0_1",
+    testonly = True,
+    srcs = ["compatibility/test_compatibility.py"],
+    deps = [
+        "//src/server:server_trlc_3_0_1",
+        "@pip//pytest",
+        "@pip//pytest_lsp",
+        "@trlc_3_0_1//trlc",
+    ],
+)
+
+[
+    py_test(
+        name = "compatibility_trlc_" + version.replace(".", "_"),
+        srcs = ["pytest_main.py"],
+        args = ["tests/compatibility/test_compatibility.py"],
+        data = glob(["compatibility/fixtures/**"]),
+        env = {"TRLC_COMPATIBILITY_EXPECTED_VERSION": version},
+        main = "pytest_main.py",
+        deps = [
+            ":compatibility_tests" if version == "4.0.0" else ":compatibility_tests_trlc_3_0_1",
+            "@pip//pytest",
+        ],
+    )
+    for version in [
+        "4.0.0",
+        "3.0.1",
+    ]
+]
+
 # Fake `bazel` executable for tests/integration/test_bazel_mode.py - a real
 # py_binary (not a loose script written by the test itself) so Windows gets
 # rules_python's native launcher exe; see fake_bazel_main.py's docstring for
@@ -107,5 +150,8 @@ _INTEGRATION_TESTS = pytest_targets(
 
 test_suite(
     name = "all_tests",
-    tests = _UNIT_TESTS + _INTEGRATION_TESTS,
+    tests = _UNIT_TESTS + _INTEGRATION_TESTS + [
+        ":compatibility_trlc_3_0_1",
+        ":compatibility_trlc_4_0_0",
+    ],
 )

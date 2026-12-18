@@ -93,7 +93,21 @@ pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
     ]
 ]
 
-use_repo(pip, "pip")
+[
+    pip.parse(
+        hub_name = "trlc_3_0_1",
+        python_version = "3.{}".format(python_version),
+        requirements_lock = "//:requirements_trlc_3_0_1_3_{}.txt".format(python_version),
+    )
+    for python_version in [
+        "10",
+        "11",
+        "12",
+        "13",
+    ]
+]
+
+use_repo(pip, "pip", "trlc_3_0_1")
 
 # Node version comes from .nvmrc - single source of truth, no duplicate pin.
 node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")

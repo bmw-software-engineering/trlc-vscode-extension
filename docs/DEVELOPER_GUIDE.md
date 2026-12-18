@@ -71,6 +71,23 @@ bazel test //tests/e2e:vscode_smoke_e2e --test_output=errors
 `tests/integration/` spawns a real `python -m server --stdio` subprocess and
 drives it through actual LSP requests (pytest-lsp)
 
+### TRLC version compatibility
+
+The compatibility tests run the same LSP scenarios against isolated TRLC
+3.0.1 and 4.0.0 dependencies:
+
+```bash
+bazel test //tests:compatibility_trlc_3_0_1 //tests:compatibility_trlc_4_0_0 --test_output=errors
+```
+
+They verify common syntax on both versions and syntax introduced in 4.0 on
+4.0.0, while confirming that 3.0.1 reports it as an error. Both targets are
+included in `//tests:all_tests` and the Python 3.10–3.13 CI matrix.
+
+This is test coverage only. The extension still installs `trlc>=4.0.0`;
+compatibility tests do not select a runtime TRLC version based on a consuming
+workspace's dependency pin.
+
 ## Debug Mode
 
 1. Open the repo in VSCode.

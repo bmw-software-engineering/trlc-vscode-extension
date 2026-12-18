@@ -39,6 +39,21 @@ npm_link_all_packages(name = "node_modules")
     ]
 ]
 
+[
+    compile_pip_requirements(
+        name = "requirements_trlc_3_0_1_{}".format(version.replace(".", "_")),
+        src = "requirements_trlc_3_0_1.in",
+        python_version = version,
+        requirements_txt = "requirements_trlc_3_0_1_{}.txt".format(version.replace(".", "_")),
+    )
+    for version in [
+        "3.10",
+        "3.11",
+        "3.12",
+        "3.13",
+    ]
+]
+
 js_library(
     name = "eslintrc",
     srcs = ["eslint.config.mjs"],
@@ -134,6 +149,10 @@ test_suite(
         ":requirements_dev_3_11.test",
         ":requirements_dev_3_12.test",
         ":requirements_dev_3_13.test",
+        ":requirements_trlc_3_0_1_3_10.test",
+        ":requirements_trlc_3_0_1_3_11.test",
+        ":requirements_trlc_3_0_1_3_12.test",
+        ":requirements_trlc_3_0_1_3_13.test",
         "//tests:all_tests",
     ],
 )

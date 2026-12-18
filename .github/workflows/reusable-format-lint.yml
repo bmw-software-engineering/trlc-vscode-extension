@@ -41,4 +41,4 @@ jobs:
       - name: Lint
         run: bazel build --config=lint //src/server/... //tests/... //tools/version_synch/... //:extension_ts
       - name: Requirements lock drift (all versions)
-        run: bazel test //:requirements_dev_3_10.test //:requirements_dev_3_11.test //:requirements_dev_3_12.test //:requirements_dev_3_13.test --test_output=errors
+        run: bazel test //:requirements_dev_3_10.test //:requirements_dev_3_11.test //:requirements_dev_3_12.test //:requirements_dev_3_13.test //:requirements_trlc_3_0_1_3_10.test //:requirements_trlc_3_0_1_3_11.test //:requirements_trlc_3_0_1_3_12.test //:requirements_trlc_3_0_1_3_13.test --test_output=errors
