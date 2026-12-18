@@ -19,10 +19,14 @@
 # *******************************************************************************
 """Exercise native folding over stdio before and after a syntax error."""
 
-import pytest
 from lsprotocol import types
 
-from .lsp_helpers import open_document, wait_for_diagnostics
+from .lsp_helpers import (
+    change_document,
+    clear_diagnostics,
+    open_document,
+    wait_for_diagnostics,
+)
 
 SCHEMA = """\
 package Types
@@ -44,26 +48,44 @@ section "Example" {
 """
 
 
-@pytest.mark.parametrize("broken", [False, True])
-async def test_folding_ranges(client, types_uri, sample_uri, broken):
-    """An unrelated, incomplete record must not suppress complete folds."""
-    assert client.initialize_result.capabilities.folding_range_provider
-    open_document(client, types_uri, SCHEMA)
-    source = RECORDS + ("Item unfinished {\n" if broken else "")
-    open_document(client, sample_uri, source)
-    diagnostics = await wait_for_diagnostics(client, sample_uri)
-    has_error = any(
-        d.severity == types.DiagnosticSeverity.Error for d in diagnostics
-    )
-    assert has_error == broken
-
+async def _assert_folds(client, uri, expected):
     ranges = await client.text_document_folding_range_async(
         types.FoldingRangeParams(
-            text_document=types.TextDocumentIdentifier(uri=sample_uri)
+            text_document=types.TextDocumentIdentifier(uri=uri)
         )
     )
     assert ranges is not None
     assert list(ranges) == [
         types.FoldingRange(start_line=start, end_line=end)
-        for start, end in [(1, 8), (2, 7), (3, 6)]
+        for start, end in expected
     ]
+
+
+async def test_folding_ranges_follow_unsaved_edit(
+    client, types_uri, sample_uri
+):
+    """An unrelated syntax error must not hide folds or leave them stale."""
+    assert client.initialize_result.capabilities.folding_range_provider
+    open_document(client, types_uri, SCHEMA)
+    open_document(client, sample_uri, RECORDS)
+    diagnostics = await wait_for_diagnostics(client, sample_uri)
+    assert not any(
+        d.severity == types.DiagnosticSeverity.Error for d in diagnostics
+    )
+    await _assert_folds(client, types_uri, [(1, 3)])
+    expected = [(1, 8), (2, 7), (3, 6)]
+    await _assert_folds(client, sample_uri, expected)
+
+    clear_diagnostics(client, sample_uri)
+    change_document(
+        client,
+        sample_uri,
+        RECORDS.replace("package Types\n", "package Types\nItem broken\n"),
+    )
+    diagnostics = await wait_for_diagnostics(client, sample_uri)
+    assert any(
+        d.severity == types.DiagnosticSeverity.Error for d in diagnostics
+    )
+    await _assert_folds(
+        client, sample_uri, [(start + 1, end + 1) for start, end in expected]
+    )

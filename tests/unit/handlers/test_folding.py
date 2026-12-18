@@ -112,3 +112,18 @@ Item unfinished {
     assert _fold(fake_ls, "incomplete.trlc", source) == [
         FoldingRange(start_line=5, end_line=7)
     ]
+
+
+def test_shared_lines_have_one_control_and_do_not_overlap(fake_ls):
+    source = """\
+package Samples
+Item first { labels = [
+    "one"
+] } Item second {
+    labels = ["two"]
+}
+"""
+    assert _fold(fake_ls, "shared_lines.trlc", source) == [
+        FoldingRange(start_line=1, end_line=2),
+        FoldingRange(start_line=3, end_line=5),
+    ]

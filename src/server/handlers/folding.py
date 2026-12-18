@@ -75,8 +75,25 @@ def _folding_ranges(
                 ranges.append(FoldingRange(start_line=line, end_line=end))
         previous_kind = kind
 
-    ranges.sort(key=lambda item: (item.start_line, -item.end_line))
-    return ranges
+    return _line_folds(ranges)
+
+
+def _line_folds(ranges: list[FoldingRange]) -> list[FoldingRange]:
+    # A line-only gutter has one control per start line. Prefer the outer fold.
+    ends_by_start: dict[int, int] = {}
+    for item in ranges:
+        start, end = item.start_line, item.end_line
+        ends_by_start[start] = max(end, ends_by_start.get(start, end))
+
+    result = []
+    for start, end in sorted(ends_by_start.items()):
+        # If a sibling opens on this closing line, keep the line visible so
+        # the sibling can be folded separately.
+        if end in ends_by_start:
+            end -= 1
+        if start < end:
+            result.append(FoldingRange(start_line=start, end_line=end))
+    return result
 
 
 def register(server: ServerProtocol) -> None:
