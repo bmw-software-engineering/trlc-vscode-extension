@@ -50,6 +50,7 @@ export function buildPipInstallArgs(
 ): string[] {
     return [
         "-m", "pip", "install",
+        "--no-user",
         "--target", targetDirectory,
         "--upgrade",
         packageName,
@@ -73,7 +74,7 @@ export type ExecFileFn = (
 export type LogFn = (message: string) => void;
 
 /**
- * Run `pip install --target <targetDirectory> --upgrade <packageName>`.
+ * Run `pip install --no-user --target <targetDirectory> --upgrade <packageName>`.
  *
  * `execFileImpl` defaults to Node's real `child_process.execFile` but can be
  * replaced with a stub in tests to exercise the failure/timeout paths

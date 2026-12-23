@@ -35,9 +35,10 @@ describe("buildPipInstallArgs", () => {
         // Given/When: building args for a target dir + package
         const args = buildPipInstallArgs("/ext/python-deps", "trlc>=4.0.0");
 
-        // Then: matches `pip install --target <dir> --upgrade <package>`
+        // Then: matches `pip install --no-user --target <dir> --upgrade <package>`
         assert.deepStrictEqual(args, [
             "-m", "pip", "install",
+            "--no-user",
             "--target", "/ext/python-deps",
             "--upgrade",
             "trlc>=4.0.0",
