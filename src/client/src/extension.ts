@@ -282,7 +282,8 @@ export async function activate(context: ExtensionContext): Promise<void> {
     let pythonInterpreter: string;
     try {
         pythonInterpreter = resolveInterpreter(
-            workspace.getConfiguration("python").get<string>("defaultInterpreterPath")
+            workspace.getConfiguration("python").get<string>("defaultInterpreterPath"),
+            workspace.workspaceFolders?.[0]?.uri.fsPath
         );
     } catch (error) {
         logger.error(`TRLC: ${(error as Error).message}`, { notify: true });

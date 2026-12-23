@@ -86,4 +86,24 @@ describe("resolveInterpreter", () => {
         // Given/When/Then: an empty string is treated the same as unset
         assert.throws(() => resolveInterpreter(""), MissingInterpreterError);
     });
+
+    it("expands ${workspaceFolder} to the workspace folder path", () => {
+        // Given/When: a setting that points into the workspace's venv
+        // Then: the variable is replaced, since VS Code does not do it
+        assert.strictEqual(
+            resolveInterpreter(
+                "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+                "C:\\work\\repo"
+            ),
+            "C:\\work\\repo\\.venv\\Scripts\\python.exe"
+        );
+    });
+
+    it("throws MissingInterpreterError for ${workspaceFolder} without a workspace", () => {
+        // Given/When/Then: the variable cannot be expanded without a folder
+        assert.throws(
+            () => resolveInterpreter("${workspaceFolder}/.venv/bin/python"),
+            MissingInterpreterError
+        );
+    });
 });
