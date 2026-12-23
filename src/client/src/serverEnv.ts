@@ -52,17 +52,40 @@ export function buildServerEnv(
 /** Thrown by `resolveInterpreter` when no interpreter path is configured. */
 export class MissingInterpreterError extends Error {}
 
+const WORKSPACE_FOLDER_VARIABLE = "${workspaceFolder}";
+
 /**
- * Validate the `python.defaultInterpreterPath` setting value.
+ * Validate the `python.defaultInterpreterPath` setting value and expand
+ * `${workspaceFolder}` in it.
+ *
+ * VS Code hands settings to extensions verbatim - it does not substitute
+ * variables - so a value like `${workspaceFolder}/.venv/bin/python` would
+ * otherwise be spawned literally and fail with ENOENT.
  *
  * Pure so the "not configured" case (empty/undefined) can be unit-tested
  * without a live vscode workspace configuration.
+ *
+ * @param rawValue         The setting value.
+ * @param workspaceFolder  File system path of the first workspace folder,
+ *                         if one is open.
  */
-export function resolveInterpreter(rawValue: string | undefined): string {
+export function resolveInterpreter(
+    rawValue: string | undefined,
+    workspaceFolder?: string
+): string {
     if (!rawValue) {
         throw new MissingInterpreterError(
             "`python.defaultInterpreterPath` is not set"
         );
     }
-    return rawValue;
+    if (!rawValue.includes(WORKSPACE_FOLDER_VARIABLE)) {
+        return rawValue;
+    }
+    if (!workspaceFolder) {
+        throw new MissingInterpreterError(
+            "`python.defaultInterpreterPath` uses ${workspaceFolder} but no " +
+            "workspace folder is open"
+        );
+    }
+    return rawValue.split(WORKSPACE_FOLDER_VARIABLE).join(workspaceFolder);
 }
